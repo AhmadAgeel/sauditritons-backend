@@ -66,3 +66,13 @@ def guest_rsvp_ip_rate_limit(request: Request):
 
 def public_ticket_ip_rate_limit(request: Request):
     _enforce(public_ticket_ip_limiter, _request_host(request))
+
+chatbot_ip_limiter = Limiter(RedisBucket.init(
+    [Rate(settings.chatbot_ip_limit, Duration.MINUTE * settings.chatbot_ip_window_minutes)],
+    redis_client,
+    "chatbot_ip",
+))
+
+
+def chatbot_ip_rate_limit(request: Request):
+    _enforce(chatbot_ip_limiter, _request_host(request))
