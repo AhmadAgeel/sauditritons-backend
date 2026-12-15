@@ -27,6 +27,15 @@ class Settings(BaseSettings):
     whatsapp_invite_exp_days: int = 3
     whatsapp_enabled: bool = True
 
+    chatbot_enabled: bool = False
+    openai_api_key: str = ""
+    model_chat: str = "gpt-4o-mini"
+    model_embed: str = "text-embedding-3-large"
+    make_webhook_url: str = ""
+    make_api_key: str = ""
+    chatbot_ip_limit: int = 20
+    chatbot_ip_window_minutes: int = 1
+
     email_provider: Literal["zeptomail", "postmark", "resend"] = "zeptomail"
     zeptomail_api_url: str = "https://api.zeptomail.com/v1.1/email"
     zeptomail_send_token: str = ""

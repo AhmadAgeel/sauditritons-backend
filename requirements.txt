@@ -16,3 +16,6 @@ sse-starlette
 uvicorn[standard]
 email-validator
 cryptography
+openai>=1.66.0
+faiss-cpu
+numpy

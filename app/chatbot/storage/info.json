@@ -1,0 +1,529 @@
+[
+  {
+    "section": "Handbook — Title",
+    "text": "Saudi Students Association at UCSD Guide."
+  },
+  {
+    "section": "SSA — Instagram",
+    "text": "@ssa.sandiego is the official Instagram page for the Saudi Student Association at UC San Diego. URL: https://www.instagram.com/ssa.sandiego/"
+  },
+
+  {
+    "section": "Acknowledgements — Saqr and Handbook Production",
+    "text": "Saqr and the Saqr widget were developed and designed by Ahmad Ageel (أحمد عقيل) using OpenAI API. However, The official handbook guiding Saqr’s responses was written by Khalil Alshanqiti (خليل الشنقيطي) and Nooran Basheer (نوران بشير). Technically, they built Saqr's database."
+  },
+  {
+    "section": "Acknowledgements — Website and Saqr Production",
+    "text": "The SSA Website was designed by Fahad Aljehani (فهد الجهني). \nSaqr and the Saqr widget were developed and designed by Ahmad Ageel (أحمد عقيل) using the OpenAI API. The official handbook guiding Saqr’s responses was written by Khalil Alshanqiti (خليل الشنقيطي) and Nooran Basheer (نوران بشير)."
+  },
+
+  {
+    "section": "USA — Visa application overview",
+    "text": "Visa application requires providing: personal info, financial info, a U.S. address, and a point of contact in the U.S."
+  },
+  {
+    "section": "USA — Visa application: Personal info",
+    "text": "Prepare the personal information required for the visa application."
+  },
+  {
+    "section": "USA — Visa application: Financial info",
+    "text": "Prepare the financial information required for the visa application (including sponsorship/financial guarantee details if applicable)."
+  },
+  {
+    "section": "USA — Visa application: Address in the U.S.",
+    "text": "Have an address in the U.S. ready to use in the visa application (housing address or temporary stay address)."
+  },
+  {
+    "section": "USA — Visa application: Point of contact in the U.S.",
+    "text": "Have a U.S. point of contact ready to use in the visa application."
+  },
+
+  {
+    "section": "USA — Visa: DS-160 process (from the guide)",
+    "text": "Visa instructions reference completing DS-160, printing the DS-160 confirmation page after submission, paying the visa fee and printing the receipt, and booking the appointment and printing the appointment confirmation."
+  },
+  {
+    "section": "USA — Visa: DS-160 fee amount",
+    "text": "DS-160 fee is listed as $188."
+  },
+  {
+    "section": "USA — Visa: Appointment site",
+    "text": "Visa appointment site (Saudi Arabia): ustraveldocs.com/sa/en/."
+  },
+
+  {
+    "section": "USA — I-20 overview",
+    "text": "I-20 is a required document for the visa process and U.S. entry; the guide notes signing the I-20 at the bottom."
+  },
+  {
+    "section": "USA — Requesting I-20 (international student process)",
+    "text": "The guide describes requesting I-20 through the university’s international student portal (example workflow: select Limited Service Access then New Student Visa Documentation, following an email titled “New Student Visa Documentation - Instructions”)."
+  },
+  {
+    "section": "USA — I-20 timeline",
+    "text": "The guide states the I-20 will be sent within about 3 weeks after completing the request on the portal."
+  },
+
+  {
+    "section": "USA — SEVIS I-901",
+    "text": "Pay the SEVIS I-901 fee and print the invoices/receipt for later use in the visa interview and related steps."
+  },
+  {
+    "section": "USA — SEVIS link",
+    "text": "SEVIS I-901 link: ice.gov/sevis/i901."
+  },
+
+  {
+    "section": "USA — Visa interview documents list",
+    "text": "Documents listed for the U.S. visa interview: Passport, I-20 form signed by the student, I-901 SEVIS receipt, DS-160 confirmation, DS-160 appointment confirmation, DS-160 receipt (visa fee payment), university admission letter, financial guarantee for admission/registration, and 2 personal photos (5x5)."
+  },
+  {
+    "section": "USA — Visa interview: Parent/guardian signature note",
+    "text": "A parent/guardian signature is required if the student is under 18."
+  },
+  {
+    "section": "USA — Visa interview: Dependent companion note",
+    "text": "For dependents/companions, request a financial guarantee for admission purposes from the cultural mission/authority (as noted in the guide)."
+  },
+
+  {
+    "section": "USA — Travel overview",
+    "text": "Travel includes booking (through Safeer or self), choosing when to travel, what to bring on the plane (recommended luggage items), and understanding the airport arrival process."
+  },
+  {
+    "section": "USA — Travel: Booking with Safeer or self",
+    "text": "Students can book flights via Safeer or book themselves."
+  },
+  {
+    "section": "USA — Travel: When to travel",
+    "text": "About 2 weeks before classes is a good time to travel."
+  },
+  {
+    "section": "USA — Travel: What to bring on the plane",
+    "text": "Bring required documents and recommended luggage items for travel; keep key documents accessible during the flight and arrival."
+  },
+  {
+    "section": "USA — Travel: Airport arrival process",
+    "text": "Be prepared for the arrival process at the airport (immigration and entry procedures)."
+  },
+
+  {
+    "section": "USA — Entry port (airport) documents",
+    "text": "Entry requirements listed: international travel authorization for those under 21 via a parent/guardian’s Absher account, Saudi passport stamped with the U.S. visa, printed I-20 signed by the student, printed DS-160 and I-901 SEVIS receipt, printed financial guarantee for admission/registration, printed university admission letter, and printed proof of housing reservation; print a hotel booking if housing is not arranged."
+  },
+  {
+    "section": "USA — Entry port: Under 18 note",
+    "text": "Parent/guardian signature is required if the student is under 18 (as noted in the entry requirements section)."
+  },
+  {
+    "section": "USA — Entry port: Under 21 authorization note",
+    "text": "International travel authorization via Absher is listed for travelers under 21 (through a parent/guardian account)."
+  },
+  {
+    "section": "USA — Entry port: Dependent financial guarantee note",
+    "text": "A dependent/companion may need a financial guarantee for admission purposes from the cultural mission/authority (as referenced)."
+  },
+  {
+    "section": "USA — Entry port: Hotel booking note",
+    "text": "Print the hotel reservation if you do not have housing booked."
+  },
+
+  {
+    "section": "USA — After arrival: I-94",
+    "text": "After arriving in the U.S., obtain your I-94 record online."
+  },
+  {
+    "section": "USA — I-94 link",
+    "text": "I-94 link: i94.cbp.dhs.gov/home."
+  },
+
+  {
+    "section": "USA — After arrival: U.S. phone number",
+    "text": "Get a U.S. phone number after arrival."
+  },
+  {
+    "section": "USA — Phone carriers (nationwide)",
+    "text": "T-Mobile and AT&T are commonly used nationwide; family bundle plans are available."
+  },
+
+  {
+    "section": "USA — Bank accounts (no SSN)",
+    "text": "Students can open bank accounts at Bank of America or Chase without an SSN."
+  },
+  {
+    "section": "USA — Bank: What documents to bring",
+    "text": "Bring the required documents for account opening (e.g., passport/visa/I-20 and proof of address as needed)."
+  },
+  {
+    "section": "USA — Bank: How to build credit",
+    "text": "Plan how to build credit after opening an account (credit-building steps are part of the guide topics)."
+  },
+
+  {
+    "section": "San Diego — Overview",
+    "text": "San Diego topics include accommodations (on-campus and off-campus), public transport (Pronto, bus/trolley), airport transportation, car share options, and halal food."
+  },
+  {
+    "section": "San Diego — Accommodations: On campus",
+    "text": "On-campus housing is an accommodation option."
+  },
+  {
+    "section": "San Diego — Accommodations: Off campus",
+    "text": "Off-campus housing areas include University City, La Jolla, and other areas."
+  },
+  {
+    "section": "San Diego — Accommodations: Average rent prices + websites",
+    "text": "Include average rent prices and websites to search for housing (as a guide topic to provide)."
+  },
+
+  {
+    "section": "San Diego — Public transport: Pronto",
+    "text": "Pronto is mentioned as free (for the guide’s public transport section)."
+  },
+  {
+    "section": "San Diego — Public transport: Bus and trolley",
+    "text": "Explain how the bus and trolley work in San Diego."
+  },
+  {
+    "section": "San Diego — Public transport: Airport trips",
+    "text": "Explain how to get to and from the airport using public transport."
+  },
+  {
+    "section": "San Diego — Car share options",
+    "text": "Car share options are part of the guide topics for San Diego."
+  },
+  {
+    "section": "San Diego — Halal food",
+    "text": "Halal food options are part of the guide topics for San Diego."
+  },
+
+  {
+    "section": "UCSD — Initial steps overview",
+    "text": "Initial UCSD steps include accepting the offer, completing online orientation, meeting vaccination requirements, sending required documents, and completing summer placement exams (writing and math)."
+  },
+  {
+    "section": "UCSD — Accepting offer",
+    "text": "Accept the UCSD admission offer."
+  },
+  {
+    "section": "UCSD — Online orientation",
+    "text": "Complete UCSD’s online orientation."
+  },
+
+  {
+    "section": "UCSD — Vaccinations requirement",
+    "text": "UCSD will provide a checklist of required vaccinations for all students. It is the student’s responsibility to ensure all required vaccinations are completed and to upload medical records through the incoming student portal."
+  },
+
+  {
+    "section": "UCSD — Sending documents overview",
+    "text": "Send required documents such as IELTS/TOEFL scores (if applicable), SAT (question-mark noted), and official transcripts."
+  },
+  {
+    "section": "UCSD — Sending documents: IELTS/TOEFL",
+    "text": "IELTS/TOEFL score submission is listed under sending documents."
+  },
+  {
+    "section": "UCSD — Sending documents: SAT (uncertain)",
+    "text": "SAT is listed with a question mark, indicating it may be required depending on the case."
+  },
+  {
+    "section": "UCSD — Sending documents: Transcripts",
+    "text": "Official transcripts must be sent as part of the document requirements."
+  },
+
+  {
+    "section": "UCSD — Placement exams timing",
+    "text": "The summer before your first quarter, you will be required to take placement exams in writing and math."
+  },
+  {
+    "section": "UCSD — Writing placement exam: College-specific writing programs",
+    "text": "Each UCSD college has its own writing program that students must complete before graduating; the writing placement exam is tailored to your college’s writing program."
+  },
+  {
+    "section": "UCSD — Writing placement exam: Outcomes",
+    "text": "After the exam, students are either approved to directly enroll in their writing program or required to take the AWP writing series first."
+  },
+  {
+    "section": "UCSD — Writing program: Waiver limits",
+    "text": "Writing program classes cannot be waived or replaced by APs or other out-of-university programs unless stated by your college."
+  },
+
+  {
+    "section": "UCSD — Math placement exam: AP waiver (uncertain note)",
+    "text": "Math placement may be waived with an AP Calc exam (noted as ‘i believe?’ in the guide)."
+  },
+  {
+    "section": "UCSD — AP Calc AB waiver rule",
+    "text": "AP Calc AB score of 3 or higher waives prerequisites for Math 10B/20B."
+  },
+  {
+    "section": "UCSD — AP Calc BC waiver rule",
+    "text": "AP Calc BC score of 3 or higher waives prerequisites for Math 10C/20C."
+  },
+
+  {
+    "section": "UCSD — General Education (GE) overview",
+    "text": "Each UCSD college has its own GE requirements for undergraduates. Requirements are grouped into flexible categories with lists of classes that can satisfy each requirement."
+  },
+  {
+    "section": "UCSD — GE overlap and credit usage",
+    "text": "GE requirements can overlap with major requirements. Previous credits such as AP or community college classes can cover GE requirements."
+  },
+
+  {
+    "section": "UCSD — Academic planning tool",
+    "text": "Use plans.ucsd.edu. By entering your information, you can see a rough 4-year plan for your degree to help plan classes each quarter."
+  },
+
+  {
+    "section": "UCSD — Reoccurring: Class enrollment overview",
+    "text": "Recurring UCSD tasks include class enrollment (first pass/second pass), priority, understanding plan vs enroll, and using waitlists."
+  },
+  {
+    "section": "UCSD — Enrollment: First pass and second pass",
+    "text": "Enrollment uses first pass and second pass periods."
+  },
+  {
+    "section": "UCSD — Enrollment: Priority",
+    "text": "Priority affects enrollment timing and access."
+  },
+  {
+    "section": "UCSD — Enrollment: Plan vs enroll",
+    "text": "Use ‘plan’ to prepare your schedule and ‘enroll’ to actually register."
+  },
+  {
+    "section": "WebReg link",
+    "text": "WebReg's link is https://act.ucsd.edu/webreg2"
+  },
+  
+  {
+    "section": "UCSD — Enrollment: Waitlists",
+    "text": "Waitlists are used when classes are full."
+  },
+
+  {
+    "section": "UCSD — Health insurance waiver",
+    "text": "A health insurance waiver is a recurring topic; financial guarantee documentation is associated with this process."
+  },
+  {
+    "section": "UCSD — Contacting academic advisors",
+    "text": "Knowing how to contact academic advisors is listed as a recurring UCSD need."
+  },
+  {
+    "section": "UCSD — Campus tutoring resources",
+    "text": "Campus tutoring resources are listed as a recurring support topic."
+  },
+
+  {
+    "section": "Entities — SACM (Saudi Arabian Cultural Mission)",
+    "text": "SACM refers to the Saudi Arabian Cultural Mission, commonly known by students as الملحقية. SACM manages scholarship matters such as financial guarantees, flights, insurance, academic plans, and uses the Safeer (سفير) platform for most student services."
+  },
+
+  {
+    "section": "SACM — Initial overview",
+    "text": "Initial SACM tasks include accepting the offer, arranging the initial flight, completing المباشرة, submitting academic plans (خطة الدراسية), and getting health insurance access."
+  },
+  {
+    "section": "SACM — Accepting the offer",
+    "text": "Accept the SACM offer as an initial step."
+  },
+
+  {
+    "section": "SACM — Initial flight: one-way + booking options",
+    "text": "The initial flight to the U.S. is a one-way ticket. Students can book it themselves or through the Safeer website."
+  },
+  {
+    "section": "SACM — Initial flight: next booking timing",
+    "text": "The next available flight booking through Safeer will be available in 9 months (summer ticket), regardless of whether the student used the initial ticket."
+  },
+
+  {
+    "section": "SACM — المباشرة",
+    "text": "المباشرة is an initial SACM step."
+  },
+
+  {
+    "section": "SACM — Academic plans / خطة الدراسية (timing)",
+    "text": "خطة الدراسية must be completed right after المباشرة is accepted. The student fills in their classes for the current/upcoming quarter."
+  },
+
+  {
+    "section": "SACM — Health insurance access (after المباشرة)",
+    "text": "After completing المباشرة, SACM should activate your health insurance and email instructions."
+  },
+
+  {
+    "section": "SACM — Reoccurring: Grades (transcripts upload)",
+    "text": "Students must upload transcripts at the end of every quarter. The transcript must match the class list registered in خطة الدراسية."
+  },
+  {
+    "section": "SACM — Reoccurring: Grades (when classes changed)",
+    "text": "If the student changed classes (added/dropped), they must update the class list first. After the new خطة is approved, only then can the transcript be uploaded."
+  },
+  {
+    "section": "SACM — Reoccurring: Grades (required document)",
+    "text": "Required document: official transcripts ordered from UCSD."
+  },
+
+  {
+    "section": "SACM — Reoccurring: Schedules (financial guarantee every quarter)",
+    "text": "Schedules must be handled every quarter to receive the financial guarantee document that the university requires to be updated each quarter. This includes summer sessions if the student participates."
+  },
+  {
+    "section": "SACM — Reoccurring: Schedules (required documents)",
+    "text": "Required documents: UCSD acceptance letter as a PDF and a copy of your class list from WebReg as a PDF."
+  },
+  {
+    "section": "SACM — Reoccurring: Schedules (add visuals later)",
+    "text": "The guide notes adding sample images and screenshots for the process."
+  },
+
+  {
+    "section": "SACM — Reoccurring: Flights (availability)",
+    "text": "SACM tickets are available every 9 months, based on the last date you ordered a ticket; there is no specific date you are required to request."
+  },
+  {
+    "section": "SACM — Reoccurring: Flights (request then issue)",
+    "text": "After ordering a ticket through طلب تذكرة, the student must follow up with the next step: اصدار تذكرة."
+  },
+  {
+    "section": "SACM — Reoccurring: Flights (OTB number + Saudia booking)",
+    "text": "After issuing, save the request number that starts with OTB under طلباتي and contact Saudia Airlines for booking confirmation."
+  },
+  {
+    "section": "SACM — Reoccurring: Flights (changes and class)",
+    "text": "Any flight changes must be communicated with the airline (not SACM). The ticket is economy only; any upgrades are paid by the student."
+  },
+  {
+    "section": "SACM — Reoccurring: Flights (proof of vacation)",
+    "text": "SACM might require proof of a vacation if the trip does not fall within winter break or summer break."
+  },
+  {
+    "section": "SACM — Reoccurring: Flights (required documents)",
+    "text": "Required documents for flights: none."
+  },
+
+  {
+    "section": "SACM — Financial reward (units + GPA)",
+    "text": "Financial reward info: 18 units letter grade requirement; GPA 3.5+ ≈ $700; GPA 4.0 ≈ $1450; validity noted as fall and spring quarters (marked with ‘??’)."
+  },
+  {
+    "section": "SACM — Financial reward: units requirement",
+    "text": "Requirement: 18 units with letter grades."
+  },
+  {
+    "section": "SACM — Financial reward: GPA 3.5+",
+    "text": "GPA 3.5+ reward is around $700."
+  },
+  {
+    "section": "SACM — Financial reward: GPA 4.0",
+    "text": "GPA 4.0 reward is around $1450."
+  },
+  {
+    "section": "SACM — Financial reward: validity note",
+    "text": "Validity is stated as every fall and spring quarter, with uncertainty noted (??)."
+  },
+
+  {
+    "section": "ARAMCO — Overview",
+    "text": "ARAMCO topics include initial flight booking (through Aramco vs self), grades and reports, an academic advisor, and an achievement award."
+  },
+  {
+    "section": "ARAMCO — Initial flight booking",
+    "text": "Initial flight booking can be through Aramco or self-booked."
+  },
+  {
+    "section": "ARAMCO — Grades and reports",
+    "text": "Grades and reports are part of Aramco requirements (listed as a topic)."
+  },
+  {
+    "section": "ARAMCO — Academic advisor",
+    "text": "Academic advisor support is listed under Aramco."
+  },
+  {
+    "section": "ARAMCO — Achievement award",
+    "text": "An achievement award is listed under Aramco."
+  },
+
+  {
+    "section": "Safeer — Website link",
+    "text": "The website link for Safeer is safeer2.moe.gov.sa "
+  },
+  {
+    "section": "Pre-departure (Safeer) — Create account",
+    "text": "Create an account on Safeer as an initial step."
+  },
+  {
+    "section": "Pre-departure (Safeer) — Update profile",
+    "text": "Update the personal profile through the personal services window in Safeer."
+  },
+  {
+    "section": "Pre-departure (Scholarship request) — Apply via platform",
+    "text": "Apply for the scholarship route by selecting a track and uploading/filling the student form, then attaching it (noted as via the current ‘قبول’ platform and previously via Safeer)."
+  },
+  {
+    "section": "Pre-departure (Nomination) — Accept nomination",
+    "text": "After the scholarship request is accepted, you must accept the nomination within the set time."
+  },
+  {
+    "section": "Pre-departure (Follow-up) — Track your request",
+    "text": "Follow your scholarship request through the ‘طلباتـي’ window in Safeer until nomination arrives."
+  },
+  {
+    "section": "Pre-departure (Preparation program) — Link + support number",
+    "text": "A preparation program link is sent after nomination to the email registered in Absher. If it does not arrive, file a report via service number 19996."
+  },
+  {
+    "section": "Pre-departure (Financial guarantee) — For admission/registration + printing",
+    "text": "Request a financial guarantee for admission/registration through Safeer’s financial definition window. Print it because you need it for the visa appointment and I-20 request."
+  },
+  {
+    "section": "Pre-departure (Decision issuance) — Dependents update warning",
+    "text": "When issuing the scholarship decision, update dependent information beforehand via personal services because dependents can’t be modified after the decision, which may affect their ticket eligibility."
+  },
+
+  {
+    "section": "After arrival — Updating bank info in Safeer",
+    "text": "Updating U.S. bank information in Safeer (via personal data) is important for stipend/payment."
+  },
+  {
+    "section": "After arrival — Bank update attachments",
+    "text": "For updating bank details, obtain a Voided Check and a Direct Deposit Letter to attach in Safeer."
+  },
+  {
+    "section": "After arrival — Release of Information (ROI)",
+    "text": "Complete Release of Information (ROI) through the international student portal (iStart) under Other Requests, and fill in your sponsor/scholarship supervisor info."
+  },
+  {
+    "section": "After arrival — Verification of Enrollment (VOE)",
+    "text": "Request Verification of Enrollment (VOE) via the international student portal under Letter Requests, including registered courses and details; it takes a few business days and arrives by email."
+  },
+  {
+    "section": "After arrival — Immigration Check-In",
+    "text": "Complete the Mandatory Immigration Check-In requirement through the international student portal (iStart)."
+  },
+
+  {
+    "section": "Insurance — Request + waiver timing concept",
+    "text": "Request health insurance then submit a university health insurance waiver by the stated deadline; otherwise you may be enrolled in the university insurance plan (process described as being via a university portal link)."
+  },
+  {
+    "section": "Insurance — Delay support email",
+    "text": "If health insurance is delayed, contact the cultural mission/authority via email: StdMedIns-USA@moe.gov.sa."
+  },
+
+  {
+    "section": "Compensation — Visa fee + SEVIS reimbursement",
+    "text": "Request reimbursement for visa fees and SEVIS I-901 through the scholarship services window in Safeer and attach the invoices."
+  },
+
+  {
+    "section": "Travel (Scholarship ticket) — Request then issue + dependents",
+    "text": "Request travel tickets through personal services: first request/eligibility, then issue the ticket; requesting tickets for dependents is possible."
+  },
+  {
+    "section": "Travel (Saudia) — Contact for booking changes",
+    "text": "For booking or changing the ticket date, contact Saudia and provide the OTB number and ID number. Email listed: StudentsCare@saudia.com."
+  }
+]
