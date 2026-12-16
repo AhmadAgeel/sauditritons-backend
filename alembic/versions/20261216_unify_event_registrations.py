@@ -138,9 +138,11 @@ def upgrade() -> None:
         INSERT INTO event_check_ins_new (
             registration_id, workspace_user_id, method, checked_in_at
         )
-        SELECT r.id, c.workspace_user_id, c.method, c.checked_in_at
+        SELECT DISTINCT ON (r.id)
+            r.id, c.workspace_user_id, c.method, c.checked_in_at
         FROM event_check_ins c
         JOIN event_registrations r ON r.ticket_code = c.ticket_code
+        ORDER BY r.id, c.checked_in_at ASC
     """))
     op.execute(sa.text("""
         INSERT INTO event_check_ins_new (
@@ -179,7 +181,11 @@ def upgrade() -> None:
             SELECT count(*) FROM event_registrations INTO migrated_registrations;
 
             SELECT
-                (SELECT count(*) FROM event_check_ins)
+                (
+                    SELECT count(DISTINCT r.id)
+                    FROM event_check_ins c
+                    JOIN event_registrations r ON r.ticket_code = c.ticket_code
+                )
                 + (
                     SELECT count(*)
                     FROM event_walk_ins w
