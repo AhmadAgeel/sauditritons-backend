@@ -7,24 +7,15 @@ from app import models, schemas, oauth2
 from app.database import get_db
 from app.rate_limits import guest_rsvp_ip_rate_limit
 from app.turnstile import verify_turnstile
+from app.ticket_codes import generate_ticket_code
 
 from datetime import datetime, timezone
-import secrets
-import string
 
 
 router = APIRouter(
     prefix="/events",
     tags=["Events"],
 )
-
-
-def generate_ticket_code() -> str:
-    alphabet = string.ascii_uppercase + string.digits
-    return "".join(
-        secrets.choice(alphabet)
-        for _ in range(12)
-    )
 
 
 def aware_utc(value: datetime) -> datetime:
@@ -39,9 +30,13 @@ def validate_registration(event: models.Event, db: Session, requested_seats: int
     if now >= aware_utc(event.rsvp_closes_at):
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="RSVP has closed")
     if event.capacity is not None:
-        member_groups = db.scalars(select(models.EventRSVP.companion_names).where(models.EventRSVP.event_id == event.id)).all()
-        guest_groups = db.scalars(select(models.GuestEventRSVP.companion_names).where(models.GuestEventRSVP.event_id == event.id)).all()
-        occupied = sum(1 + len(companions) for companions in member_groups) + sum(1 + len(companions) for companions in guest_groups)
+        groups = db.scalars(
+            select(models.EventRegistration.companion_names).where(
+                models.EventRegistration.event_id == event.id,
+                models.EventRegistration.source.in_(("member", "guest")),
+            )
+        ).all()
+        occupied = sum(1 + len(companions or []) for companions in groups)
         if occupied + requested_seats > event.capacity:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This event is full")
 
@@ -51,12 +46,17 @@ def occupied_seats_by_event(db: Session, event_ids: list[int]) -> dict[int, int]
     if not event_ids:
         return {}
     occupied: dict[int, int] = {}
-    for model in (models.EventRSVP, models.GuestEventRSVP):
-        rows = db.execute(
-            select(model.event_id, model.companion_names).where(model.event_id.in_(event_ids))
+    rows = db.execute(
+        select(
+            models.EventRegistration.event_id,
+            models.EventRegistration.companion_names,
+        ).where(
+            models.EventRegistration.event_id.in_(event_ids),
+            models.EventRegistration.source.in_(("member", "guest")),
         )
-        for event_id, companions in rows:
-            occupied[event_id] = occupied.get(event_id, 0) + 1 + len(companions or [])
+    )
+    for event_id, companions in rows:
+        occupied[event_id] = occupied.get(event_id, 0) + 1 + len(companions or [])
     return occupied
 
 
@@ -106,10 +106,10 @@ def get_my_rsvps(
     db: Session = Depends(get_db),
 ):
     stmt = (
-        select(models.EventRSVP)
-        .options(selectinload(models.EventRSVP.event))
-        .where(models.EventRSVP.user_id == current_user.id)
-        .order_by(models.EventRSVP.created_at.desc())
+        select(models.EventRegistration)
+        .options(selectinload(models.EventRegistration.event))
+        .where(models.EventRegistration.user_id == current_user.id)
+        .order_by(models.EventRegistration.created_at.desc())
     )
 
     return db.scalars(stmt).all()
@@ -160,9 +160,11 @@ def create_rsvp(
             detail="Event not found",
         )
 
-    existing_rsvp = db.get(
-        models.EventRSVP,
-        (event_id, current_user.id),
+    existing_rsvp = db.scalar(
+        select(models.EventRegistration).where(
+            models.EventRegistration.event_id == event_id,
+            models.EventRegistration.user_id == current_user.id,
+        )
     )
 
     if existing_rsvp is not None:
@@ -174,8 +176,9 @@ def create_rsvp(
     companion_names = [name.strip() for name in (payload.companion_names if payload else []) if name.strip()]
     validate_registration(event, db, 1 + len(companion_names))
 
-    rsvp = models.EventRSVP(
+    rsvp = models.EventRegistration(
         event_id=event_id,
+        source="member",
         user_id=current_user.id,
         ticket_code=generate_ticket_code(),
         companion_names=companion_names,
@@ -204,14 +207,16 @@ def create_guest_rsvp(event_id: int, payload: schemas.GuestEventRSVPCreate, requ
     if event is None or not event.is_published:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
     attendee_email = str(payload.attendee_email).lower()
-    if db.scalar(select(models.GuestEventRSVP.ticket_code).where(
-        models.GuestEventRSVP.event_id == event_id,
-        models.GuestEventRSVP.attendee_email == attendee_email,
+    if db.scalar(select(models.EventRegistration.ticket_code).where(
+        models.EventRegistration.event_id == event_id,
+        models.EventRegistration.source == "guest",
+        models.EventRegistration.attendee_email == attendee_email,
     )) is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This email is already registered for the event")
     validate_registration(event, db, 1 + len(payload.companion_names))
-    record = models.GuestEventRSVP(
+    record = models.EventRegistration(
         event_id=event_id,
+        source="guest",
         ticket_code=generate_ticket_code(),
         attendee_name=payload.attendee_name.strip(),
         attendee_email=attendee_email,
@@ -230,10 +235,11 @@ def create_guest_rsvp(event_id: int, payload: schemas.GuestEventRSVPCreate, requ
 
 @router.delete("/{event_id}/guest-rsvp", status_code=status.HTTP_204_NO_CONTENT)
 def cancel_guest_rsvp(event_id: int, email: str, ticket_code: str, db: Session = Depends(get_db)):
-    record = db.scalar(select(models.GuestEventRSVP).where(
-        models.GuestEventRSVP.event_id == event_id,
-        models.GuestEventRSVP.attendee_email == email.lower(),
-        models.GuestEventRSVP.ticket_code == ticket_code.replace("-", "").upper(),
+    record = db.scalar(select(models.EventRegistration).where(
+        models.EventRegistration.event_id == event_id,
+        models.EventRegistration.source == "guest",
+        models.EventRegistration.attendee_email == email.lower(),
+        models.EventRegistration.ticket_code == ticket_code.replace("-", "").upper(),
     ))
     if record is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
@@ -250,27 +256,24 @@ def cancel_registration(event_id: int, email: str, ticket_code: str, db: Session
     if not normalized_email or not normalized_code:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
 
-    guest = db.scalar(select(models.GuestEventRSVP).where(
-        models.GuestEventRSVP.event_id == event_id,
-        func.lower(models.GuestEventRSVP.attendee_email) == normalized_email,
-        models.GuestEventRSVP.ticket_code == normalized_code,
-    ))
-    member = None
-    if guest is None:
-        member = db.scalar(
-            select(models.EventRSVP)
-            .join(models.User, models.User.id == models.EventRSVP.user_id)
-            .where(
-                models.EventRSVP.event_id == event_id,
-                models.EventRSVP.ticket_code == normalized_code,
-                func.lower(models.User.email) == normalized_email,
-            )
+    registration = db.scalar(
+        select(models.EventRegistration)
+        .outerjoin(models.User, models.User.id == models.EventRegistration.user_id)
+        .where(
+            models.EventRegistration.event_id == event_id,
+            models.EventRegistration.ticket_code == normalized_code,
+            models.EventRegistration.source.in_(("member", "guest")),
+            func.lower(
+                func.coalesce(
+                    models.EventRegistration.attendee_email,
+                    models.User.email,
+                )
+            ) == normalized_email,
         )
-
-    registration = guest or member
+    )
     if registration is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Registration not found")
-    if db.get(models.EventCheckIn, normalized_code) is not None:
+    if registration.check_in is not None:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cannot cancel after check-in")
 
     db.delete(registration)
@@ -286,9 +289,11 @@ def delete_rsvp(
     current_user: models.User = Depends(oauth2.get_current_user),
     db: Session = Depends(get_db),
 ):
-    rsvp = db.get(
-        models.EventRSVP,
-        (event_id, current_user.id),
+    rsvp = db.scalar(
+        select(models.EventRegistration).where(
+            models.EventRegistration.event_id == event_id,
+            models.EventRegistration.user_id == current_user.id,
+        )
     )
 
     if rsvp is None:

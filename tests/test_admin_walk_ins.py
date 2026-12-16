@@ -36,9 +36,9 @@ class AdminWalkInTests(TestCase):
             id=9, title="Closed RSVP", category="Gathering", capacity=1,
             starts_at=now - timedelta(hours=2), rsvp_closes_at=now - timedelta(minutes=1),
             is_published=True, is_paid=False, requires_check_in=True,
-        ), models.GuestEventRSVP(
+        ), models.EventRegistration(
             event_id=7, ticket_code="QA1234567890", attendee_name="Registered Guest",
-            attendee_email="registered@example.com", companion_names=[], answers={},
+            attendee_email="registered@example.com", source="guest", companion_names=[], answers={},
         )])
         self.db.commit()
         self.app = FastAPI()
@@ -61,8 +61,15 @@ class AdminWalkInTests(TestCase):
         self.assertEqual(response.json()["attendee_name"], "Door Arrival")
         self.assertIsNone(response.json()["attendee_email"])
         self.assertIn("checked_in_at", response.json())
-        self.assertNotIn("ticket_code", response.json())
-        self.assertEqual(self.db.scalar(select(func.count()).select_from(models.GuestEventRSVP)), 1)
+        self.assertTrue(response.json()["ticket_code"])
+        self.assertEqual(
+            self.db.scalar(
+                select(func.count()).select_from(models.EventRegistration).where(
+                    models.EventRegistration.source == "guest"
+                )
+            ),
+            1,
+        )
         self.assertEqual(self.client.get("/events/7").json()["registration_status"], "full")
 
         attendees = self.client.get("/admin/events/7/attendees")
@@ -70,7 +77,7 @@ class AdminWalkInTests(TestCase):
         self.assertEqual({row["source"] for row in attendees.json()}, {"guest", "walk_in"})
         self.assertTrue(all(row["registered_at"] for row in attendees.json()))
         walk_in = next(row for row in attendees.json() if row["source"] == "walk_in")
-        self.assertIsNone(walk_in["ticket_code"])
+        self.assertTrue(walk_in["ticket_code"])
         self.assertIsNotNone(walk_in["checked_in_at"])
 
         removed = self.client.delete(f"/admin/events/7/walk-ins/{response.json()['id']}")
@@ -97,7 +104,14 @@ class AdminWalkInTests(TestCase):
         self.app.dependency_overrides[oauth2.get_current_user] = lambda: self.member
         self.assertEqual(self.client.get("/admin/events/7/attendees").status_code, 403)
         self.assertEqual(self.client.post("/admin/events/7/walk-ins", json={"attendee_name": "Rejected"}).status_code, 403)
-        self.assertEqual(self.db.scalar(select(func.count()).select_from(models.EventWalkIn)), 0)
+        self.assertEqual(
+            self.db.scalar(
+                select(func.count()).select_from(models.EventRegistration).where(
+                    models.EventRegistration.source == "walk_in"
+                )
+            ),
+            0,
+        )
         self.member.role = "content_editor"
         self.assertEqual(self.client.post("/admin/events/7/walk-ins", json={"attendee_name": "Rejected"}).status_code, 403)
 

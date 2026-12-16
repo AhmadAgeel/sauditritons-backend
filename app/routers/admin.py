@@ -2,7 +2,7 @@ import json
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from fastapi.encoders import jsonable_encoder
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app import models, oauth2, schemas
@@ -10,6 +10,7 @@ from app.database import get_db
 from app.redis import redis_client
 from app.config import settings
 from app.storage import InvalidImageError, StorageNotConfiguredError, StorageUploadError, decode_inline_image, store_event_image
+from app.ticket_codes import generate_ticket_code
 
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
@@ -54,7 +55,11 @@ def overview(_: models.User = Depends(oauth2.get_current_staff), db: Session = D
         "events": db.scalar(select(func.count()).select_from(models.Event)),
         "members": db.scalar(select(func.count()).select_from(models.User)),
         "pending_profiles": db.scalar(select(func.count()).select_from(models.StudentProfile).where(~models.StudentProfile.is_approved)),
-        "rsvps": (db.scalar(select(func.count()).select_from(models.EventRSVP)) or 0) + (db.scalar(select(func.count()).select_from(models.GuestEventRSVP)) or 0),
+        "rsvps": db.scalar(
+            select(func.count()).select_from(models.EventRegistration).where(
+                models.EventRegistration.source.in_(("member", "guest"))
+            )
+        ) or 0,
     }
 
 
@@ -143,53 +148,76 @@ def update_event(event_id: int, payload: schemas.EventUpdate, actor: models.User
 @router.delete("/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_event(event_id: int, actor: models.User = Depends(oauth2.get_current_staff), db: Session = Depends(get_db)):
     record = require_record(db, models.Event, event_id)
-    ticket_codes = list(db.scalars(select(models.EventRSVP.ticket_code).where(models.EventRSVP.event_id == event_id)).all())
-    ticket_codes.extend(db.scalars(select(models.GuestEventRSVP.ticket_code).where(models.GuestEventRSVP.event_id == event_id)).all())
-    if ticket_codes:
-        db.execute(delete(models.EventCheckIn).where(models.EventCheckIn.ticket_code.in_(ticket_codes)))
     audit(db, actor, "event.deleted", "event", event_id, {"title": record.title}); db.delete(record); db.commit()
 
 
 @router.get("/events/{event_id}/rsvps", response_model=list[schemas.AdminRsvpResponse])
 def event_rsvps(event_id: int, _: models.User = Depends(oauth2.get_current_officer), db: Session = Depends(get_db)):
     require_record(db, models.Event, event_id)
-    member_rows = db.scalars(select(models.EventRSVP).options(joinedload(models.EventRSVP.user), joinedload(models.EventRSVP.check_in)).where(models.EventRSVP.event_id == event_id)).all()
-    guest_rows = db.scalars(select(models.GuestEventRSVP).options(joinedload(models.GuestEventRSVP.check_in)).where(models.GuestEventRSVP.event_id == event_id)).all()
-    return [schemas.AdminRsvpResponse(ticket_code=row.ticket_code, attendee_name=f"{row.user.first_name} {row.user.last_name}", attendee_email=row.user.email, companion_count=len(row.companion_names), has_paid=row.has_paid, checked_in_at=row.check_in.checked_in_at if row.check_in else None, created_at=row.created_at) for row in member_rows] + [schemas.AdminRsvpResponse(ticket_code=row.ticket_code, attendee_name=row.attendee_name, attendee_email=row.attendee_email, companion_count=len(row.companion_names), has_paid=row.has_paid, checked_in_at=row.check_in.checked_in_at if row.check_in else None, created_at=row.created_at) for row in guest_rows]
+    rows = db.scalars(
+        select(models.EventRegistration)
+        .options(
+            joinedload(models.EventRegistration.user),
+            joinedload(models.EventRegistration.check_in),
+        )
+        .where(
+            models.EventRegistration.event_id == event_id,
+            models.EventRegistration.source.in_(("member", "guest")),
+        )
+    ).all()
+    return [
+        schemas.AdminRsvpResponse(
+            ticket_code=row.ticket_code,
+            attendee_name=(
+                f"{row.user.first_name} {row.user.last_name}"
+                if row.user is not None
+                else row.attendee_name
+            ),
+            attendee_email=row.user.email if row.user is not None else row.attendee_email,
+            companion_count=len(row.companion_names),
+            has_paid=row.has_paid,
+            checked_in_at=row.check_in.checked_in_at if row.check_in else None,
+            created_at=row.created_at,
+        )
+        for row in rows
+    ]
 
 
 @router.get("/events/{event_id}/attendees", response_model=list[schemas.AdminAttendeeResponse])
 def event_attendees(event_id: int, _: models.User = Depends(oauth2.get_current_officer), db: Session = Depends(get_db)):
     require_record(db, models.Event, event_id)
-    member_rows = db.scalars(select(models.EventRSVP).options(joinedload(models.EventRSVP.user), joinedload(models.EventRSVP.check_in)).where(models.EventRSVP.event_id == event_id)).all()
-    guest_rows = db.scalars(select(models.GuestEventRSVP).options(joinedload(models.GuestEventRSVP.check_in)).where(models.GuestEventRSVP.event_id == event_id)).all()
-    walk_ins = db.scalars(select(models.EventWalkIn).where(models.EventWalkIn.event_id == event_id)).all()
+    rows = db.scalars(
+        select(models.EventRegistration)
+        .options(
+            joinedload(models.EventRegistration.user),
+            joinedload(models.EventRegistration.check_in),
+        )
+        .where(models.EventRegistration.event_id == event_id)
+    ).all()
     attendees = [
         schemas.AdminAttendeeResponse(
-            id=f"member:{row.ticket_code}", source="member", ticket_code=row.ticket_code,
-            attendee_name=f"{row.user.first_name} {row.user.last_name}", attendee_email=row.user.email,
+            id=(
+                f"walk_in:{row.id}"
+                if row.source == "walk_in"
+                else f"{row.source}:{row.ticket_code}"
+            ),
+            source=row.source,
+            ticket_code=row.ticket_code,
+            attendee_name=(
+                f"{row.user.first_name} {row.user.last_name}"
+                if row.user is not None and row.source == "member"
+                else row.attendee_name
+            ),
+            attendee_email=(
+                row.user.email
+                if row.user is not None and row.source == "member"
+                else row.attendee_email
+            ),
             companion_names=row.companion_names, companion_count=len(row.companion_names),
             has_paid=row.has_paid, registered_at=row.created_at,
             checked_in_at=row.check_in.checked_in_at if row.check_in else None,
-        ) for row in member_rows
+        ) for row in rows
     ]
-    attendees.extend(
-        schemas.AdminAttendeeResponse(
-            id=f"guest:{row.ticket_code}", source="guest", ticket_code=row.ticket_code,
-            attendee_name=row.attendee_name, attendee_email=row.attendee_email,
-            companion_names=row.companion_names, companion_count=len(row.companion_names),
-            has_paid=row.has_paid, registered_at=row.created_at,
-            checked_in_at=row.check_in.checked_in_at if row.check_in else None,
-        ) for row in guest_rows
-    )
-    attendees.extend(
-        schemas.AdminAttendeeResponse(
-            id=f"walk_in:{row.id}", source="walk_in", ticket_code=None,
-            attendee_name=row.attendee_name, attendee_email=row.attendee_email,
-            companion_names=[], companion_count=0, has_paid=row.has_paid,
-            registered_at=row.created_at, checked_in_at=row.checked_in_at,
-        ) for row in walk_ins
-    )
     return sorted(attendees, key=lambda row: row.registered_at, reverse=True)
 
 
@@ -201,36 +229,60 @@ def admit_walk_in(event_id: int, payload: schemas.EventWalkInCreate, actor: mode
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Enter the attendee's name")
     if event.is_paid and not payload.mark_paid:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Confirm payment before admitting a walk-in")
-    # Walk-ins are admitted at the door. They do not need a ticket or email,
-    # and intentionally do not change the public RSVP capacity calculation.
-    record = models.EventWalkIn(
+    registration = models.EventRegistration(
         event_id=event_id, attendee_name=name,
         attendee_email=str(payload.attendee_email).lower() if payload.attendee_email else None,
-        recorded_by_user_id=actor.id, has_paid=bool(event.is_paid and payload.mark_paid),
+        source="walk_in", ticket_code=generate_ticket_code(),
+        has_paid=bool(event.is_paid and payload.mark_paid),
     )
-    db.add(record)
+    db.add(registration)
     db.flush()
-    audit(db, actor, "walk_in.admitted", "event_walk_in", record.id, {"event_id": event_id, "capacity_override": True, "marked_paid": record.has_paid})
+    scanner = db.get(models.WorkspaceUser, actor.id)
+    display_name = f"{actor.first_name} {actor.last_name}".strip()
+    if scanner is None:
+        scanner = models.WorkspaceUser(workspace_user_id=actor.id, display_name=display_name)
+        db.add(scanner)
+    else:
+        scanner.display_name = display_name
+    check_in = models.EventCheckIn(
+        registration_id=registration.id,
+        workspace_user_id=actor.id,
+        method="manual",
+    )
+    db.add(check_in)
+    audit(db, actor, "walk_in.admitted", "event_registration", registration.id, {"event_id": event_id, "capacity_override": True, "marked_paid": registration.has_paid})
     db.commit()
-    db.refresh(record)
-    return record
+    db.refresh(registration)
+    db.refresh(check_in)
+    return {
+        "id": registration.id,
+        "event_id": registration.event_id,
+        "ticket_code": registration.ticket_code,
+        "attendee_name": registration.attendee_name,
+        "attendee_email": registration.attendee_email,
+        "has_paid": registration.has_paid,
+        "created_at": registration.created_at,
+        "checked_in_at": check_in.checked_in_at,
+    }
 
 
 @router.delete("/events/{event_id}/walk-ins/{walk_in_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_walk_in(event_id: int, walk_in_id: int, actor: models.User = Depends(oauth2.get_current_officer), db: Session = Depends(get_db)):
-    record = require_record(db, models.EventWalkIn, walk_in_id)
-    if record.event_id != event_id:
+    record = require_record(db, models.EventRegistration, walk_in_id)
+    if record.event_id != event_id or record.source != "walk_in":
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Walk-in not found for this event")
-    audit(db, actor, "walk_in.removed", "event_walk_in", walk_in_id, {"event_id": event_id})
+    audit(db, actor, "walk_in.removed", "event_registration", walk_in_id, {"event_id": event_id})
     db.delete(record)
     db.commit()
 
 
 def event_registration(db: Session, event_id: int, ticket_code: str):
     normalized = ticket_code.replace("-", "").upper()
-    registration = db.scalar(select(models.EventRSVP).where(models.EventRSVP.ticket_code == normalized))
-    if registration is None:
-        registration = db.get(models.GuestEventRSVP, normalized)
+    registration = db.scalar(
+        select(models.EventRegistration).where(
+            models.EventRegistration.ticket_code == normalized
+        )
+    )
     if registration is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
     if registration.event_id != event_id:
@@ -255,7 +307,7 @@ def check_in_rsvp(event_id: int, ticket_code: str, payload: schemas.AdminCheckIn
         db.add(scanner)
     else:
         scanner.display_name = display_name
-    check_in = models.EventCheckIn(ticket_code=normalized, workspace_user_id=actor.id, method="manual")
+    check_in = models.EventCheckIn(registration_id=registration.id, workspace_user_id=actor.id, method="manual")
     db.add(check_in)
     audit(db, actor, "rsvp.checked_in", "ticket", normalized, {"event_id": event_id, "marked_paid": payload.mark_paid})
     db.commit(); db.refresh(check_in)

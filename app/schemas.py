@@ -593,6 +593,7 @@ class EventWalkInCreate(BaseModel):
 class EventWalkInResponse(BaseModel):
     id: int
     event_id: int
+    ticket_code: str
     attendee_name: str
     attendee_email: str | None
     has_paid: bool

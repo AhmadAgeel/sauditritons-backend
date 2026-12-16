@@ -42,9 +42,10 @@ def event_at(now: datetime, **changes) -> models.Event:
 class PublicEventAvailabilityTests(TestCase):
     def test_counts_members_and_guests_with_companions(self) -> None:
         db = Mock()
-        db.execute.side_effect = [
-            [(7, ["Member guest"])],
-            [(7, ["Guest one"]), (8, [])],
+        db.execute.return_value = [
+            (7, ["Member guest"]),
+            (7, ["Guest one"]),
+            (8, []),
         ]
         self.assertEqual(occupied_seats_by_event(db, [7, 8]), {7: 4, 8: 1})
 
@@ -78,8 +79,9 @@ class PublicEventAvailabilityTests(TestCase):
         now = datetime.now(timezone.utc)
         with session_factory() as db:
             db.add(event_at(now, capacity=3))
-            db.add(models.GuestEventRSVP(
+            db.add(models.EventRegistration(
                 event_id=7,
+                source="guest",
                 ticket_code="QA1234567890",
                 attendee_name="Test attendee",
                 attendee_email="test@example.com",

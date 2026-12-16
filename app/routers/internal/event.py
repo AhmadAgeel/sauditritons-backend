@@ -104,14 +104,10 @@ def create_check_in(
     ticket_code = check_in.ticket_code.replace("-", "").upper()
 
     rsvp = db.scalar(
-        select(models.EventRSVP)
-        .where(models.EventRSVP.ticket_code == ticket_code)
+        select(models.EventRegistration).where(
+            models.EventRegistration.ticket_code == ticket_code
+        )
     )
-
-    guest_rsvp = None
-    if rsvp is None:
-        guest_rsvp = db.get(models.GuestEventRSVP, ticket_code)
-        rsvp = guest_rsvp
 
     if rsvp is None:
         raise HTTPException(
@@ -162,7 +158,7 @@ def create_check_in(
         )
 
     new_check_in = models.EventCheckIn(
-        ticket_code=ticket_code,
+        registration_id=rsvp.id,
         workspace_user_id=check_in.workspace_user_id,
         method=check_in.method,
     )
@@ -204,14 +200,17 @@ def get_event_rsvps(
         )
 
     stmt = (
-        select(models.EventRSVP)
+        select(models.EventRegistration)
         .options(
-            selectinload(models.EventRSVP.user),
-            selectinload(models.EventRSVP.check_in)
+            selectinload(models.EventRegistration.user),
+            selectinload(models.EventRegistration.check_in)
             .selectinload(models.EventCheckIn.workspace_user),
         )
-        .where(models.EventRSVP.event_id == event_id)
-        .order_by(models.EventRSVP.created_at)
+        .where(
+            models.EventRegistration.event_id == event_id,
+            models.EventRegistration.source == "member",
+        )
+        .order_by(models.EventRegistration.created_at)
     )
 
     return db.scalars(stmt).all()
