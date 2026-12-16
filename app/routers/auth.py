@@ -29,22 +29,23 @@ def normalize_email(email: str) -> str:
 def claim_guest_rsvps(user: models.User, db: Session) -> None:
     """Attach guest tickets reserved with this user's verified email."""
     guest_rsvps = db.scalars(
-        select(models.GuestEventRSVP).where(
-            models.GuestEventRSVP.attendee_email == user.email.lower()
+        select(models.EventRegistration).where(
+            models.EventRegistration.source == "guest",
+            models.EventRegistration.attendee_email == user.email.lower(),
+            models.EventRegistration.user_id.is_(None),
         )
     ).all()
     for guest_rsvp in guest_rsvps:
-        existing = db.get(models.EventRSVP, (guest_rsvp.event_id, user.id))
+        existing = db.scalar(
+            select(models.EventRegistration).where(
+                models.EventRegistration.event_id == guest_rsvp.event_id,
+                models.EventRegistration.user_id == user.id,
+            )
+        )
         if existing is None:
-            db.add(models.EventRSVP(
-                event_id=guest_rsvp.event_id,
-                user_id=user.id,
-                ticket_code=guest_rsvp.ticket_code,
-                companion_names=guest_rsvp.companion_names,
-                has_paid=guest_rsvp.has_paid,
-                created_at=guest_rsvp.created_at,
-            ))
-        db.delete(guest_rsvp)
+            guest_rsvp.user_id = user.id
+        else:
+            db.delete(guest_rsvp)
 
 
 def get_valid_magic_link(
