@@ -1,7 +1,6 @@
 import secrets
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.responses import RedirectResponse
 
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import select
@@ -98,29 +97,13 @@ def get_invite(
 
 @router.post(
     "/invite/{token}/join",
-    status_code=status.HTTP_303_SEE_OTHER,
-    responses={
-        303: {
-            "description": "Invite consumed; browser redirects to WhatsApp.",
-            "headers": {
-                "Location": {
-                    "description": "WhatsApp group invite URL",
-                    "schema": {"type": "string"},
-                }
-            },
-        }
-    },
+    response_model=schemas.WhatsAppJoinResponse,
 )
 async def use_ticket(
     token: str,
     db: Session = Depends(get_db),
 ):
-    """
-    Consume the invite and redirect the browser to WhatsApp.
-
-    This endpoint is browser-navigation-only. Do not call it with fetch or Axios.
-    Submit a normal browser POST; the browser follows the 303 Location header.
-    """
+    """Consume the ticket and return the WhatsApp invite URL."""
     ticket = get_valid_ticket(token, db)
 
     wa_inv_link = await client.get_group_invite_link(
@@ -132,7 +115,4 @@ async def use_ticket(
     )
     db.commit()
 
-    return RedirectResponse(
-        url=wa_inv_link,
-        status_code=status.HTTP_303_SEE_OTHER,
-    )
+    return {"url": wa_inv_link}

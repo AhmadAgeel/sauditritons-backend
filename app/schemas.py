@@ -143,6 +143,10 @@ class WhatsAppInviteResponse(BaseModel):
     inviter: WhatsAppInviterInfo
 
 
+class WhatsAppJoinResponse(BaseModel):
+    url: str
+
+
 class WhatsAppUserInfo(BaseModel):
     lid: str
     phone_number: str | None
