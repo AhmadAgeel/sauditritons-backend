@@ -155,6 +155,11 @@ def upgrade() -> None:
         JOIN event_registrations r
           ON r.source = 'walk_in'
          AND r.ticket_code = 'W' || upper(substr(md5('walk-in:' || w.id::text), 1, 11))
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM event_check_ins_new c
+            WHERE c.registration_id = r.id
+        )
     """))
 
     # Abort before dropping legacy tables if any row was lost or duplicated.
@@ -175,7 +180,16 @@ def upgrade() -> None:
 
             SELECT
                 (SELECT count(*) FROM event_check_ins)
-                + (SELECT count(*) FROM event_walk_ins)
+                + (
+                    SELECT count(*)
+                    FROM event_walk_ins w
+                    WHERE NOT EXISTS (
+                        SELECT 1
+                        FROM event_check_ins c
+                        WHERE c.ticket_code =
+                            'W' || upper(substr(md5('walk-in:' || w.id::text), 1, 11))
+                    )
+                )
             INTO expected_check_ins;
             SELECT count(*) FROM event_check_ins_new INTO migrated_check_ins;
 
