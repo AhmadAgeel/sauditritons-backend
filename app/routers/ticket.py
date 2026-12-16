@@ -38,53 +38,41 @@ def get_ticket(
     normalized_code = ticket_code.replace("-", "").upper()
 
     stmt = (
-        select(models.EventRSVP)
+        select(models.EventRegistration)
         .options(
-            joinedload(models.EventRSVP.event),
-
-            joinedload(models.EventRSVP.user),
-
-            joinedload(models.EventRSVP.check_in)
+            joinedload(models.EventRegistration.event),
+            joinedload(models.EventRegistration.user),
+            joinedload(models.EventRegistration.check_in)
             .joinedload(models.EventCheckIn.workspace_user),
         )
-        .where(models.EventRSVP.ticket_code == normalized_code)
+        .where(models.EventRegistration.ticket_code == normalized_code)
     )
 
-    rsvp = db.scalar(stmt)
-
-    if rsvp is not None:
-        return rsvp
-
-    guest = db.scalar(
-        select(models.GuestEventRSVP)
-        .options(joinedload(models.GuestEventRSVP.event), joinedload(models.GuestEventRSVP.check_in).joinedload(models.EventCheckIn.workspace_user))
-        .where(models.GuestEventRSVP.ticket_code == normalized_code)
-    )
-    if guest is None:
+    registration = db.scalar(stmt)
+    if registration is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
-    return {"ticket_code": guest.ticket_code, "event": guest.event, "user": None, "attendee_name": guest.attendee_name, "companion_names": guest.companion_names, "check_in": guest.check_in}
+    return registration
 
 
 @router.get("/{ticket_code}/wallet")
 def download_wallet_pass(ticket_code: str, request: Request, db: Session = Depends(get_db)):
     public_ticket_ip_rate_limit(request)
     normalized_code = ticket_code.replace("-", "").upper()
-    member = db.scalar(
-        select(models.EventRSVP)
-        .options(joinedload(models.EventRSVP.event), joinedload(models.EventRSVP.user))
-        .where(models.EventRSVP.ticket_code == normalized_code)
-    )
-    guest = None
-    if member is None:
-        guest = db.scalar(
-            select(models.GuestEventRSVP)
-            .options(joinedload(models.GuestEventRSVP.event))
-            .where(models.GuestEventRSVP.ticket_code == normalized_code)
+    registration = db.scalar(
+        select(models.EventRegistration)
+        .options(
+            joinedload(models.EventRegistration.event),
+            joinedload(models.EventRegistration.user),
         )
-    registration = member or guest
+        .where(models.EventRegistration.ticket_code == normalized_code)
+    )
     if registration is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
-    holder_name = f"{member.user.first_name} {member.user.last_name}" if member else guest.attendee_name
+    holder_name = (
+        f"{registration.user.first_name} {registration.user.last_name}"
+        if registration.user is not None
+        else registration.attendee_name
+    )
     try:
         content = build_event_pass(
             ticket_code=normalized_code,
@@ -124,11 +112,12 @@ async def ticket_events(
     normalized_code = ticket_code.replace("-", "").upper()
     public_ticket_ip_rate_limit(request)
 
-    member_exists = db.scalar(select(models.EventRSVP.ticket_code).where(models.EventRSVP.ticket_code == normalized_code))
-    guest_exists = None if member_exists else db.scalar(
-        select(models.GuestEventRSVP.ticket_code).where(models.GuestEventRSVP.ticket_code == normalized_code)
+    registration_exists = db.scalar(
+        select(models.EventRegistration.ticket_code).where(
+            models.EventRegistration.ticket_code == normalized_code
+        )
     )
-    if member_exists is None and guest_exists is None:
+    if registration_exists is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found")
 
     async def event_generator():
