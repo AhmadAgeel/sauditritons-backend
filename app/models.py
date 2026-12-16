@@ -8,6 +8,7 @@ from sqlalchemy import (
     JSON,
     String, 
     Text,
+    text,
     func, 
     CheckConstraint,
     Boolean,
@@ -255,37 +256,40 @@ class Event(Base):
     )
 
 
-class EventRSVP(Base):
-    __tablename__ = "event_rsvps"
+class EventRegistration(Base):
+    __tablename__ = "event_registrations"
 
+    id: Mapped[int] = mapped_column(primary_key=True)
     event_id: Mapped[int] = mapped_column(
         ForeignKey("events.id", ondelete="CASCADE"),
-        primary_key=True,
-    )
-
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"),
-        primary_key=True,
-    )
-
-    ticket_code: Mapped[str] = mapped_column(
-        unique=True,
         nullable=False,
+        index=True,
     )
-
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+    )
+    attendee_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    attendee_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    ticket_code: Mapped[str] = mapped_column(String(32), unique=True, nullable=False)
     companion_names: Mapped[list] = mapped_column(
         JSON,
         default=list,
         server_default="[]",
         nullable=False,
     )
-
+    answers: Mapped[dict] = mapped_column(
+        JSON,
+        default=dict,
+        server_default="{}",
+        nullable=False,
+    )
     has_paid: Mapped[bool] = mapped_column(
         default=False,
         server_default="false",
         nullable=False,
     )
-
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -293,48 +297,41 @@ class EventRSVP(Base):
     )
 
     event: Mapped["Event"] = relationship()
-    user: Mapped["User"] = relationship()
+    user: Mapped["User | None"] = relationship()
     check_in: Mapped["EventCheckIn | None"] = relationship(
-        back_populates="rsvp",
-        primaryjoin="EventRSVP.ticket_code == foreign(EventCheckIn.ticket_code)",
-    )
-
-
-class GuestEventRSVP(Base):
-    __tablename__ = "guest_event_rsvps"
-
-    ticket_code: Mapped[str] = mapped_column(String(32), primary_key=True)
-    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), nullable=False, index=True)
-    attendee_name: Mapped[str] = mapped_column(String(200), nullable=False)
-    attendee_email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
-    companion_names: Mapped[list] = mapped_column(JSON, default=list, server_default="[]", nullable=False)
-    answers: Mapped[dict] = mapped_column(JSON, default=dict, server_default="{}", nullable=False)
-    has_paid: Mapped[bool] = mapped_column(default=False, server_default="false", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-
-    event: Mapped["Event"] = relationship()
-    check_in: Mapped["EventCheckIn | None"] = relationship(
-        primaryjoin="GuestEventRSVP.ticket_code == foreign(EventCheckIn.ticket_code)",
-        viewonly=True,
+        back_populates="registration",
+        cascade="all, delete-orphan",
         uselist=False,
     )
 
     __table_args__ = (
-        Index("uq_guest_event_rsvp_email", "event_id", "attendee_email", unique=True),
+        CheckConstraint(
+            "source IN ('member', 'guest', 'walk_in')",
+            name="ck_event_registrations_source",
+        ),
+        CheckConstraint(
+            "(source = 'member' AND user_id IS NOT NULL) OR "
+            "(source = 'guest' AND attendee_name IS NOT NULL AND attendee_email IS NOT NULL) OR "
+            "(source = 'walk_in' AND attendee_name IS NOT NULL)",
+            name="ck_event_registrations_identity",
+        ),
+        Index(
+            "uq_event_registrations_event_user",
+            "event_id",
+            "user_id",
+            unique=True,
+            postgresql_where=text("user_id IS NOT NULL"),
+            sqlite_where=text("user_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_event_registrations_guest_email",
+            "event_id",
+            "attendee_email",
+            unique=True,
+            postgresql_where=text("source = 'guest'"),
+            sqlite_where=text("source = 'guest'"),
+        ),
     )
-
-
-class EventWalkIn(Base):
-    __tablename__ = "event_walk_ins"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    event_id: Mapped[int] = mapped_column(ForeignKey("events.id", ondelete="CASCADE"), nullable=False, index=True)
-    attendee_name: Mapped[str] = mapped_column(String(160), nullable=False)
-    attendee_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
-    recorded_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
-    has_paid: Mapped[bool] = mapped_column(default=False, server_default="false", nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    checked_in_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 
 class WorkspaceUser(Base):
@@ -351,7 +348,8 @@ class WorkspaceUser(Base):
 class EventCheckIn(Base):
     __tablename__ = "event_check_ins"
 
-    ticket_code: Mapped[str] = mapped_column(
+    registration_id: Mapped[int] = mapped_column(
+        ForeignKey("event_registrations.id", ondelete="CASCADE"),
         primary_key=True,
     )
 
@@ -370,9 +368,8 @@ class EventCheckIn(Base):
         nullable=False,
     )
 
-    rsvp: Mapped["EventRSVP"] = relationship(
+    registration: Mapped["EventRegistration"] = relationship(
         back_populates="check_in",
-        primaryjoin="foreign(EventCheckIn.ticket_code) == EventRSVP.ticket_code",
     )
 
     workspace_user: Mapped["WorkspaceUser"] = relationship(
